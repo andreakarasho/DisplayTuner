@@ -6,16 +6,17 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using Microsoft.Win32;
+using static DisplayTuner.Lang;
 
 namespace DisplayTuner;
 
 public partial class MainWindow : Window
 {
-    private const string PresetFiles = "Preset Display Tuner (*.json)|*.json";
+    private static string PresetFiles => T("Preset Display Tuner", "Display Tuner presets") + " (*.json)|*.json";
 
     private readonly Engine _engine;
     private readonly List<(SliderRow Row, Func<ColorSettings, double> Get)> _sliders = [];
-    private readonly SliderRow _sharpness, _dim;
+    private readonly SliderRow _vibrance, _sharpness, _dim;
     private bool _loading;
     private Preset? _capturing;
 
@@ -28,39 +29,41 @@ public partial class MainWindow : Window
 
         LightSliders.ItemsSource = new[]
         {
-            Slider("Gamma", 0.3, 4, s => s.Gamma, (s, v) => s with { Gamma = v }, 0.05, "0.00"),
-            Slider("Esposizione", -100, 100, s => s.Exposure, (s, v) => s with { Exposure = v }),
-            Slider("Luminosità", -100, 100, s => s.Brightness, (s, v) => s with { Brightness = v }),
-            Slider("Contrasto", -100, 100, s => s.Contrast, (s, v) => s with { Contrast = v }),
-            Slider("Punto di nero", -100, 100, s => s.BlackPoint, (s, v) => s with { BlackPoint = v }),
-            Slider("Ombre", -100, 100, s => s.Shadows, (s, v) => s with { Shadows = v }),
-            Slider("Alte luci", -100, 100, s => s.Highlights, (s, v) => s with { Highlights = v }),
+            Slider(new("Gamma", "Gamma"), 0.3, 4, s => s.Gamma, (s, v) => s with { Gamma = v }, 0.05, "0.00"),
+            Slider(new("Esposizione", "Exposure"), -100, 100, s => s.Exposure, (s, v) => s with { Exposure = v }),
+            Slider(new("Luminosità", "Brightness"), -100, 100, s => s.Brightness, (s, v) => s with { Brightness = v }),
+            Slider(new("Contrasto", "Contrast"), -100, 100, s => s.Contrast, (s, v) => s with { Contrast = v }),
+            Slider(new("Punto di nero", "Black point"), -100, 100, s => s.BlackPoint, (s, v) => s with { BlackPoint = v }),
+            Slider(new("Ombre", "Shadows"), -100, 100, s => s.Shadows, (s, v) => s with { Shadows = v }),
+            Slider(new("Alte luci", "Highlights"), -100, 100, s => s.Highlights, (s, v) => s with { Highlights = v }),
         };
+        _vibrance = Slider(new("Vividezza", "Vibrance"), -100, 100, s => s.Vibrance, (s, v) => s with { Vibrance = v },
+            hint: new("0 = il valore che avevi nel pannello NVIDIA", "0 = the value you had in the NVIDIA control panel"));
         ColorSliders.ItemsSource = new[]
         {
-            Slider("Vividezza", -100, 100, s => s.Vibrance, (s, v) => s with { Vibrance = v }, hint: "0 = il valore che avevi nel pannello NVIDIA"),
-            Slider("Temperatura", 1000, 10000, s => s.Temperature, (s, v) => s with { Temperature = v }, 100, "0 K"),
-            Slider("Tinta", -100, 100, s => s.Tint, (s, v) => s with { Tint = v }, hint: "Verso il verde o verso il magenta"),
-            Slider("Rosso", 50, 150, s => s.Red, (s, v) => s with { Red = v }, 1, "0'%'"),
-            Slider("Verde", 50, 150, s => s.Green, (s, v) => s with { Green = v }, 1, "0'%'"),
-            Slider("Blu", 50, 150, s => s.Blue, (s, v) => s with { Blue = v }, 1, "0'%'"),
+            _vibrance,
+            Slider(new("Temperatura", "Temperature"), 1000, 10000, s => s.Temperature, (s, v) => s with { Temperature = v }, 100, "0 K"),
+            Slider(new("Tinta", "Tint"), -100, 100, s => s.Tint, (s, v) => s with { Tint = v }, hint: new("Verso il verde o verso il magenta", "Towards green or towards magenta")),
+            Slider(new("Rosso", "Red"), 50, 150, s => s.Red, (s, v) => s with { Red = v }, 1, "0'%'"),
+            Slider(new("Verde", "Green"), 50, 150, s => s.Green, (s, v) => s with { Green = v }, 1, "0'%'"),
+            Slider(new("Blu", "Blue"), 50, 150, s => s.Blue, (s, v) => s with { Blue = v }, 1, "0'%'"),
         };
-        _sharpness = new("Nitidezza", 0, 100, 50, v => Edit(s => s with { Sharpness = v }), 1, "0'%'");
+        _sharpness = new(new("Nitidezza", "Sharpness"), 0, 100, 50, v => Edit(s => s with { Sharpness = v }), 1, "0'%'");
         SharpnessSliders.ItemsSource = new[] { _sharpness };
-        _dim = new("Attenua schermo", 0, 80, 0, v => _engine.SetEyeCare(_engine.Settings.EyeCare with { Dim = v }), 1, "0'%'");
+        _dim = new(new("Attenua schermo", "Dim screen"), 0, 80, 0, v => _engine.SetEyeCare(_engine.Settings.EyeCare with { Dim = v }), 1, "0'%'");
         DimSliders.ItemsSource = new[] { _dim };
-        // Stesso ordine di ColorFilter
-        FilterPicker.ItemsSource = new[] { "Nessuno", "Bianco e nero", "Daltonismo: protanopia (rosso)", "Daltonismo: deuteranopia (verde)", "Daltonismo: tritanopia (blu)" };
+        FillPickers();
         Curve.PointsChanged += points => Edit(s => s with { Curve = points });
 
+        Lang.Changed += OnLanguageChanged;
         _engine.Changed += Reload;
         _engine.Message += text => Status.Text = text;
         Deactivated += (_, _) => EndCapture(null);
         Reload();
     }
 
-    private SliderRow Slider(string label, double min, double max, Func<ColorSettings, double> get,
-        Func<ColorSettings, double, ColorSettings> set, double step = 1, string format = "+0;-0;0", string? hint = null)
+    private SliderRow Slider(Text label, double min, double max, Func<ColorSettings, double> get,
+        Func<ColorSettings, double, ColorSettings> set, double step = 1, string format = "+0;-0;0", Text? hint = null)
     {
         var row = new SliderRow(label, min, max, get(new()), v => Edit(s => set(s, v)), step, format, hint);
         _sliders.Add((row, get));
@@ -70,6 +73,31 @@ public partial class MainWindow : Window
     private void Edit(Func<ColorSettings, ColorSettings> change)
     {
         if (!_loading) _engine.Edit(change);
+    }
+
+    // Liste con testi creati dal codice: vanno rifatte quando cambia la lingua.
+    private void FillPickers()
+    {
+        _loading = true;
+        // Stesso ordine di ColorFilter
+        FilterPicker.ItemsSource = new[]
+        {
+            T("Nessuno", "None"), T("Bianco e nero", "Black and white"),
+            T("Daltonismo: protanopia (rosso)", "Color blindness: protanopia (red)"),
+            T("Daltonismo: deuteranopia (verde)", "Color blindness: deuteranopia (green)"),
+            T("Daltonismo: tritanopia (blu)", "Color blindness: tritanopia (blue)"),
+        };
+        // Stesso ordine di Language
+        LanguagePicker.ItemsSource = new[] { T("Automatica (come Windows)", "Automatic (same as Windows)"), "Italiano", "English" };
+        _loading = false;
+    }
+
+    private void OnLanguageChanged()
+    {
+        FillPickers();
+        DisplayPicker.ItemsSource = null;
+        PresetList.Items.Refresh(); // nomi dei tasti
+        Reload();
     }
 
     private void Reload()
@@ -85,7 +113,7 @@ public partial class MainWindow : Window
         AllDisplays.Visibility = _engine.Displays.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
 
         foreach (var (row, get) in _sliders) row.Show(get(current));
-        _sliders.Find(s => s.Row.Label == "Vividezza").Row.Enabled = display?.Vibrance != null;
+        _vibrance.Enabled = display?.Vibrance != null;
         FilterPicker.SelectedIndex = (int)current.Filter;
         FilterPicker.IsEnabled = display?.ColorSpace != null;
         Curve.Load(current.Curve);
@@ -104,17 +132,21 @@ public partial class MainWindow : Window
         Fill(ProfilePreset, settings.Presets, (a, b) => a.Name == b.Name);
         Fill(ProfileList, settings.Profiles, (a, b) => a == b);
 
+        LanguagePicker.SelectedIndex = (int)Lang.Choice;
         Autostart.IsChecked = WindowsOptions.StartsWithWindows;
         var unlocked = WindowsOptions.FullGammaRange;
         RangeText.Text = unlocked
-            ? "Attivo (dopo il riavvio del PC). Windows accetta anche le regolazioni più estreme."
-            : "Windows può rifiutare le regolazioni estreme. Lo sblocco modifica il registro: servono i permessi di amministratore e un riavvio.";
-        RangeButton.Content = unlocked ? "Ripristina il limite di Windows" : "Sblocca";
+            ? T("Attivo (dopo il riavvio del PC). Windows accetta anche le regolazioni più estreme.", "On (after restarting the PC). Windows also accepts the most extreme adjustments.")
+            : T("Windows può rifiutare le regolazioni estreme. Lo sblocco modifica il registro: servono i permessi di amministratore e un riavvio.",
+                "Windows may reject extreme adjustments. Unlocking edits the registry: it needs administrator rights and a restart.");
+        RangeButton.Content = unlocked ? T("Ripristina il limite di Windows", "Restore the Windows limit") : T("Sblocca", "Unlock");
 
         if (_capturing == null)
-            Status.Text = _engine.ActiveProfile is { } profile ? $"Profilo attivo: {profile.Exe} → {profile.Preset}. Le modifiche valgono finché il gioco è aperto."
-                : _engine.Applied < 1 ? $"Windows ha accettato solo il {_engine.Applied:P0} di questa regolazione. Puoi sbloccare il gamma esteso nelle Opzioni."
-                : _engine.RefusedHotkeys.Count > 0 ? $"Scorciatoia già usata da un altro programma: {string.Join(", ", _engine.RefusedHotkeys)}"
+            Status.Text = _engine.ActiveProfile is { } profile ? T($"Profilo attivo: {profile.Exe} → {profile.Preset}. Le modifiche valgono finché il gioco è aperto.",
+                    $"Active profile: {profile.Exe} → {profile.Preset}. Changes last while the game is open.")
+                : _engine.Applied < 1 ? T($"Windows ha accettato solo il {_engine.Applied:P0} di questa regolazione. Puoi sbloccare il gamma esteso nelle Opzioni.",
+                    $"Windows accepted only {_engine.Applied:P0} of this adjustment. You can unlock extended gamma in Options.")
+                : _engine.RefusedHotkeys.Count > 0 ? T("Scorciatoia già usata da un altro programma: ", "Shortcut already used by another program: ") + string.Join(", ", _engine.RefusedHotkeys)
                 : "";
         _loading = false;
     }
@@ -172,24 +204,24 @@ public partial class MainWindow : Window
     private void SavePreset(object sender, RoutedEventArgs e)
     {
         var name = PresetName.Text.Trim();
-        if (name == "") { Status.Text = "Scrivi un nome per il preset."; return; }
+        if (name == "") { Status.Text = T("Scrivi un nome per il preset.", "Type a name for the preset."); return; }
         var presets = _engine.Settings.Presets;
         var index = presets.FindIndex(p => p.Name == name);
         if (index < 0) presets.Add(new(name, _engine.Current));
-        else if (Confirm($"Sostituire il preset \"{name}\" con le regolazioni attuali?")) presets[index] = presets[index] with { Settings = _engine.Current };
+        else if (Confirm(T($"Sostituire il preset \"{name}\" con le regolazioni attuali?", $"Replace preset \"{name}\" with the current adjustments?"))) presets[index] = presets[index] with { Settings = _engine.Current };
         else return;
-        PresetsChanged($"Preset \"{name}\" salvato.");
+        PresetsChanged(T($"Preset \"{name}\" salvato.", $"Preset \"{name}\" saved."));
     }
 
     private void DeletePreset(object sender, RoutedEventArgs e)
     {
         if (PresetList.SelectedItem is not Preset preset) return;
         var games = _engine.Settings.Profiles.Where(p => p.Preset == preset.Name).Select(p => p.Exe).ToList();
-        var warning = games.Count > 0 ? $"\n\nVerranno rimossi anche i profili di: {string.Join(", ", games)}" : "";
-        if (!Confirm($"Eliminare il preset \"{preset.Name}\"?{warning}")) return;
+        var warning = games.Count > 0 ? T("\n\nVerranno rimossi anche i profili di: ", "\n\nProfiles for these programs will also be removed: ") + string.Join(", ", games) : "";
+        if (!Confirm(T($"Eliminare il preset \"{preset.Name}\"?", $"Delete preset \"{preset.Name}\"?") + warning)) return;
         _engine.Settings.Presets.RemoveAll(p => p.Name == preset.Name);
         _engine.Settings.Profiles.RemoveAll(p => p.Preset == preset.Name);
-        PresetsChanged($"Preset \"{preset.Name}\" eliminato.");
+        PresetsChanged(T($"Preset \"{preset.Name}\" eliminato.", $"Preset \"{preset.Name}\" deleted."));
     }
 
     private void ExportPreset(object sender, RoutedEventArgs e)
@@ -201,7 +233,7 @@ public partial class MainWindow : Window
         TryFile(() =>
         {
             JsonFile.Save(dialog.FileName, preset);
-            Status.Text = $"Preset esportato in {dialog.FileName}";
+            Status.Text = T("Preset esportato in ", "Preset exported to ") + dialog.FileName;
         });
     }
 
@@ -211,15 +243,17 @@ public partial class MainWindow : Window
         if (dialog.ShowDialog(this) != true) return;
         TryFile(() =>
         {
-            if (_engine.Settings.Import(dialog.FileName) is { } preset) PresetsChanged($"Preset \"{preset.Name}\" importato.");
-            else Status.Text = "Il file non contiene un preset valido.";
+            if (_engine.Settings.Import(dialog.FileName) is { } preset) PresetsChanged(T($"Preset \"{preset.Name}\" importato.", $"Preset \"{preset.Name}\" imported."));
+            else Status.Text = InvalidPreset;
         });
     }
+
+    private static string InvalidPreset => T("Il file non contiene un preset valido.", "The file does not contain a valid preset.");
 
     private void TryFile(Action action)
     {
         try { action(); }
-        catch (JsonException) { Status.Text = "Il file non contiene un preset valido."; }
+        catch (JsonException) { Status.Text = InvalidPreset; }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Status.Text = e.Message; }
     }
 
@@ -240,8 +274,9 @@ public partial class MainWindow : Window
         if (PresetList.SelectedItem is not Preset preset) return;
         _engine.SuspendHotkeys(); // altrimenti quelle esistenti non arriverebbero qui
         _capturing = preset;
-        HotkeyButton.Content = "Premi…";
-        Status.Text = $"Premi la scorciatoia per \"{preset.Name}\": tasti o pulsante del mouse (centrale o laterale). Canc la toglie, Esc annulla.";
+        Status.Text = T(
+            $"Premi la scorciatoia per \"{preset.Name}\": tasti o pulsante del mouse (centrale o laterale). Canc la toglie, Esc annulla.",
+            $"Press the shortcut for \"{preset.Name}\": keys or a mouse button (middle or side). Delete removes it, Esc cancels.");
     }
 
     protected override void OnPreviewKeyDown(KeyEventArgs e)
@@ -268,14 +303,14 @@ public partial class MainWindow : Window
     private void TryHotkey(Hotkey hotkey)
     {
         if (hotkey.IsValid) EndCapture(p => p with { Hotkey = hotkey });
-        else Status.Text = $"{hotkey} non va bene da solo: aggiungi Ctrl, Alt o Win, oppure usa un tasto funzione.";
+        else Status.Text = T($"{hotkey} non va bene da solo: aggiungi Ctrl, Alt o Win, oppure usa un tasto funzione.",
+            $"{hotkey} cannot be used alone: add Ctrl, Alt or Win, or use a function key.");
     }
 
     private void EndCapture(Func<Preset, Preset>? change)
     {
         if (_capturing is not { } preset) return;
         _capturing = null;
-        HotkeyButton.Content = "Scorciatoia…";
         var presets = _engine.Settings.Presets;
         if (change != null && presets.FindIndex(p => p.Name == preset.Name) is var index and >= 0)
         {
@@ -303,14 +338,14 @@ public partial class MainWindow : Window
 
     private void BrowseExe(object sender, RoutedEventArgs e)
     {
-        var dialog = new OpenFileDialog { Filter = "Programmi (*.exe)|*.exe" };
+        var dialog = new OpenFileDialog { Filter = T("Programmi", "Programs") + " (*.exe)|*.exe" };
         if (dialog.ShowDialog(this) == true) ExePicker.Text = Path.GetFileName(dialog.FileName);
     }
 
     private void AddProfile(object sender, RoutedEventArgs e)
     {
         var name = Session.ProcessName(ExePicker.Text);
-        if (name == "" || ProfilePreset.SelectedItem is not Preset preset) { Status.Text = "Scegli un programma e un preset."; return; }
+        if (name == "" || ProfilePreset.SelectedItem is not Preset preset) { Status.Text = T("Scegli un programma e un preset.", "Choose a program and a preset."); return; }
         _engine.Settings.Profiles.RemoveAll(p => Session.ProcessName(p.Exe) == name);
         _engine.Settings.Profiles.Add(new(name + ".exe", preset.Name));
         ExePicker.Text = "";
@@ -333,6 +368,11 @@ public partial class MainWindow : Window
         _engine.SetEyeCare(_engine.Settings.EyeCare with { Mode = mode });
     }
 
+    private void PickLanguage(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_loading && LanguagePicker.SelectedIndex >= 0) _engine.SetLanguage((Language)LanguagePicker.SelectedIndex);
+    }
+
     private void ToggleAutostart(object sender, RoutedEventArgs e)
     {
         if (!_loading) WindowsOptions.StartsWithWindows = Autostart.IsChecked == true;
@@ -342,7 +382,8 @@ public partial class MainWindow : Window
     {
         var done = WindowsOptions.SetFullGammaRange(!WindowsOptions.FullGammaRange);
         Reload();
-        Status.Text = done ? "Fatto. Riavvia il PC per rendere effettiva la modifica." : "Modifica non eseguita.";
+        Status.Text = done ? T("Fatto. Riavvia il PC per rendere effettiva la modifica.", "Done. Restart the PC for the change to take effect.")
+            : T("Modifica non eseguita.", "The change was not made.");
     }
 
     protected override void OnClosing(CancelEventArgs e)

@@ -1,4 +1,5 @@
 using System.IO;
+using static DisplayTuner.Lang;
 
 namespace DisplayTuner;
 
@@ -14,19 +15,21 @@ sealed class AppSettings
     public List<GameProfile> Profiles { get; set; } = [];
     public EyeCare EyeCare { get; set; } = new();
     public bool AllDisplays { get; set; } = true;
+    public Language Language { get; set; }
 
     private static readonly string DefaultPath = Path.Combine(JsonFile.Folder, "settings.json");
 
-    private static readonly Preset[] DefaultPresets =
+    // Nella lingua del primo avvio: poi i nomi appartengono all'utente e i profili vi fanno riferimento.
+    private static Preset[] DefaultPresets =>
     [
-        new("Neutro", new()),
-        new("Contrasto alto", new() { Contrast = 30, BlackPoint = 12, Highlights = 15, Vibrance = 10 }),
-        new("Tono caldo", new() { Temperature = 5200, Gamma = 1.05, Vibrance = 10 }),
-        new("Tono freddo", new() { Temperature = 7800, Contrast = 8 }),
-        new("Vivido", new() { Vibrance = 45, Contrast = 12 }),
-        new("Bosco", new() { Gamma = 1.25, Shadows = 40, Green = 94, Vibrance = 25 }),
-        new("Colori accesi", new() { Vibrance = 70, Exposure = 5 }),
-        new("Visione al buio", new() { Gamma = 1.6, Shadows = 60, BlackPoint = -5, Vibrance = 15 }),
+        new(T("Neutro", "Neutral"), new()),
+        new(T("Contrasto alto", "High contrast"), new() { Contrast = 30, BlackPoint = 12, Highlights = 15, Vibrance = 10 }),
+        new(T("Tono caldo", "Warm tone"), new() { Temperature = 5200, Gamma = 1.05, Vibrance = 10 }),
+        new(T("Tono freddo", "Cool tone"), new() { Temperature = 7800, Contrast = 8 }),
+        new(T("Vivido", "Vivid"), new() { Vibrance = 45, Contrast = 12 }),
+        new(T("Bosco", "Forest"), new() { Gamma = 1.25, Shadows = 40, Green = 94, Vibrance = 25 }),
+        new(T("Colori accesi", "Bold colors"), new() { Vibrance = 70, Exposure = 5 }),
+        new(T("Visione al buio", "Dark vision"), new() { Gamma = 1.6, Shadows = 60, BlackPoint = -5, Vibrance = 15 }),
     ];
 
     public static AppSettings Load(string? path = null)

@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Windows.Threading;
 using Microsoft.Win32;
+using static DisplayTuner.Lang;
 
 namespace DisplayTuner;
 
@@ -9,14 +10,15 @@ namespace DisplayTuner;
 sealed class Engine : IDisposable
 {
     private readonly Dispatcher _dispatcher = Dispatcher.CurrentDispatcher;
-    private readonly DisplayController _controller = new();
+    private readonly DisplayController _controller;
+    private readonly string? _settingsPath;
     private readonly HotkeyListener _hotkeys = new();
     private readonly Session _session;
     private readonly DispatcherTimer _poll = new() { Interval = TimeSpan.FromSeconds(2) };
     private readonly DispatcherTimer _save = new() { Interval = TimeSpan.FromMilliseconds(500) };
     private bool _applyPending, _polling, _disposed;
 
-    public AppSettings Settings { get; } = AppSettings.Load();
+    public AppSettings Settings { get; }
     public IReadOnlyList<Display> Displays => _controller.Displays;
     public Display? Selected { get; private set; }
     public GameProfile? ActiveProfile => _session.Active;
@@ -30,8 +32,13 @@ sealed class Engine : IDisposable
     public event Action? Changed;
     public event Action<string>? Message;
 
-    public Engine()
+    /// <param name="folder">Cartella dei dati, se diversa da quella dell'utente.</param>
+    public Engine(string? folder = null)
     {
+        _settingsPath = folder == null ? null : Path.Combine(folder, "settings.json");
+        _controller = new(folder == null ? null : Path.Combine(folder, "recovery.json"));
+        Settings = AppSettings.Load(_settingsPath);
+        Lang.Choice = Settings.Language;
         _session = new(Settings.Monitors);
         _poll.Tick += (_, _) => Poll();
         _save.Tick += (_, _) => SaveNow();
@@ -66,6 +73,13 @@ sealed class Engine : IDisposable
     public void SetEyeCare(EyeCare eyeCare)
     {
         Settings.EyeCare = eyeCare;
+        SettingsChanged();
+    }
+
+    public void SetLanguage(Language language)
+    {
+        Settings.Language = language;
+        Lang.Choice = language;
         SettingsChanged();
     }
 
@@ -160,10 +174,10 @@ sealed class Engine : IDisposable
     {
         _save.Stop();
         Settings.Monitors = new(_session.Persistent);
-        try { Settings.Save(); }
+        try { Settings.Save(_settingsPath); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            Message?.Invoke($"Impostazioni non salvate: {e.Message}");
+            Message?.Invoke(T("Impostazioni non salvate: ", "Settings not saved: ") + e.Message);
         }
     }
 

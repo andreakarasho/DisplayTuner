@@ -57,6 +57,25 @@ static class StateTests
             check("dopo un crash usa gli originali su disco", after.Displays[0].Original.Ramp.SequenceEqual(marked));
         }
 
+        // Lingua
+        settings.Language = Language.English;
+        settings.Save(path);
+        check("la lingua scelta viene salvata", AppSettings.Load(path).Language == Language.English);
+        var text = new Text("Applica", "Apply");
+        var notified = 0;
+        text.PropertyChanged += (_, _) => notified++;
+        Lang.Choice = Language.English;
+        check("inglese: testi e preset predefiniti", text.Value == "Apply" && notified == 1 && new AppSettings().Presets[0].Name == "Neutral"
+            && new Hotkey(ModifierKeys.Shift, Key.F5).ToString() == "Shift + F5");
+        Lang.Choice = Language.System;
+        var culture = System.Globalization.CultureInfo.CurrentUICulture;
+        System.Globalization.CultureInfo.CurrentUICulture = new("it-IT");
+        var italian = text.Value;
+        System.Globalization.CultureInfo.CurrentUICulture = new("fr-FR");
+        check("automatica: italiano se Windows è in italiano, altrimenti inglese", italian == "Applica" && text.Value == "Apply");
+        System.Globalization.CultureInfo.CurrentUICulture = culture;
+        Lang.Choice = Language.Italian;
+
         // Scorciatoie
         check("lettera senza Ctrl/Alt rifiutata", !new Hotkey(ModifierKeys.Shift, Key.A).IsValid && new Hotkey(0, Key.F8).IsValid
             && new Hotkey(0, Key.None, MouseButton.XButton1).IsValid && !new Hotkey(0, Key.None, MouseButton.Left).IsValid);
@@ -76,7 +95,7 @@ static class Hardware
         controller.ProbeSharpnessAsync().Wait();
         foreach (var d in controller.Displays)
         {
-            Console.WriteLine($"{d.Label}: vividezza {(d.Vibrance is { } v ? $"{v.Current} ({v.Min}..{v.Max}, base {v.Default})" : "no")}, " +
+            Console.WriteLine($"{d}: vividezza {(d.Vibrance is { } v ? $"{v.Current} ({v.Min}..{v.Max}, base {v.Default})" : "no")}, " +
                 $"matrice {(d.ColorSpace is { } m ? $"{m.Content}/{m.Monitor}" : "no")}, nitidezza {(d.MaxSharpness is { } x ? $"{d.Original.Sharpness}/{x}" : "no")}");
             var original = GammaRamp.Read(d.DeviceName)!;
             foreach (var (name, s) in new (string, ColorSettings)[]

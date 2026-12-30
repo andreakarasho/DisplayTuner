@@ -1,5 +1,7 @@
 using DisplayTuner;
 
+Lang.Choice = Language.Italian; // i test usano i nomi italiani dei preset, qualunque sia la lingua di Windows
+
 var failures = 0;
 void Check(string name, bool ok)
 {

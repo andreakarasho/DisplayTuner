@@ -1,4 +1,5 @@
 using System.IO;
+using static DisplayTuner.Lang;
 
 namespace DisplayTuner;
 
@@ -15,7 +16,8 @@ sealed class Display
     public required string Id { get; init; }
     public required string DeviceName { get; init; }
     public required IntPtr Handle { get; init; }
-    public required string Label { get; init; }
+    public required int Number { get; init; }
+    public required bool Primary { get; init; }
     public required OriginalState Original { get; set; }
     public Nvidia.Vibrance? Vibrance { get; init; }
     public Nvidia.ColorSpace? ColorSpace { get; init; }
@@ -27,7 +29,7 @@ sealed class Display
     public ColorFilter? Filter;
     public uint? SharpnessLevel;
 
-    public override string ToString() => Label;
+    public override string ToString() => T("Schermo", "Display") + $" {Number}" + (Primary ? T(" (principale)", " (main)") : "");
 }
 
 /// <summary>
@@ -77,7 +79,7 @@ sealed class DisplayController
             return new Display
             {
                 Id = screen.Id, DeviceName = screen.DeviceName, Handle = screen.Handle,
-                Label = $"Schermo {index + 1}{(screen.Primary ? " (principale)" : "")}",
+                Number = index + 1, Primary = screen.Primary,
                 Original = original, Vibrance = vibrance, ColorSpace = colorSpace,
                 // Se non l'abbiamo mai toccata non va riscritta: potrebbe averla impostata un altro programma.
                 Filter = _filtered.Contains(screen.Id) ? null : ColorFilter.None,

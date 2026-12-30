@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media.Imaging;
 using Forms = System.Windows.Forms;
+using static DisplayTuner.Lang;
 
 namespace DisplayTuner;
 
@@ -63,24 +64,25 @@ public partial class App : Application
     private void NotifyHidden()
     {
         _window!.Hidden -= NotifyHidden; // basta una volta per avvio
-        _tray?.ShowBalloonTip(4000, "Display Tuner è ancora attivo", "Per chiuderlo e tornare ai colori originali: clic destro sull'icona, Esci.", Forms.ToolTipIcon.Info);
+        _tray?.ShowBalloonTip(4000, T("Display Tuner è ancora attivo", "Display Tuner is still running"),
+            T("Per chiuderlo e tornare ai colori originali: clic destro sull'icona, Esci.", "To quit and restore the original colors, right-click the icon and choose Exit."), Forms.ToolTipIcon.Info);
     }
 
     private void FillMenu(Forms.ToolStripItemCollection items)
     {
         items.Clear();
-        items.Add("Apri", null, (_, _) => ShowWindow());
+        items.Add(T("Apri", "Open"), null, (_, _) => ShowWindow());
         items.Add(new Forms.ToolStripSeparator());
         foreach (var preset in _engine!.Settings.Presets) items.Add(preset.Name.Replace("&", "&&"), null, (_, _) => _engine.ApplyPreset(preset));
         items.Add(new Forms.ToolStripSeparator());
-        foreach (var (mode, name) in new[] { (NightMode.SoftWhite, "Bianco caldo"), (NightMode.Night, "Modalità notte") })
+        foreach (var (mode, name) in new[] { (NightMode.SoftWhite, T("Bianco caldo", "Soft white")), (NightMode.Night, T("Modalità notte", "Night mode")) })
         {
             var active = _engine.Settings.EyeCare.Mode == mode;
             items.Add(new Forms.ToolStripMenuItem(name, null,
                 (_, _) => _engine.SetEyeCare(_engine.Settings.EyeCare with { Mode = active ? NightMode.Off : mode })) { Checked = active });
         }
         items.Add(new Forms.ToolStripSeparator());
-        items.Add("Esci", null, (_, _) => Shutdown());
+        items.Add(T("Esci", "Exit"), null, (_, _) => Shutdown());
     }
 
     private static Bitmap DrawIcon()

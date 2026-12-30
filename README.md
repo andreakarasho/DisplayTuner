@@ -4,7 +4,7 @@ A Windows app that adjusts screen gamma, brightness and colors, with presets and
 
 ![Display Tuner window](screenshot.png)
 
-The user interface is currently in Italian only.
+The user interface is available in English and Italian. It follows the Windows language, and you can change it under **Options → Language**.
 
 ## Features
 
@@ -36,9 +36,9 @@ Use `--tray` to start with only the notification area icon.
 ## Usage
 
 - Double-click a slider to reset it.
-- Closing the window only hides it, and your adjustments stay active. To quit and restore the original colors, right-click the notification area icon and choose **Esci** (Exit).
-- Vibrance (**Vividezza**) at 0 means the value already set in the NVIDIA control panel.
-- Windows may reject extreme adjustments. The app then applies the closest accepted one and tells you. **Opzioni → Gamma esteso** (Options → Extended gamma) removes the limit by writing `GdiIcmGammaRange` to the registry. This needs administrator rights and a restart.
+- Closing the window only hides it, and your adjustments stay active. To quit and restore the original colors, right-click the notification area icon and choose **Exit**.
+- **Vibrance** at 0 means the value already set in the NVIDIA control panel.
+- Windows may reject extreme adjustments. The app then applies the closest accepted one and tells you. **Options → Extended gamma** removes the limit by writing `GdiIcmGammaRange` to the registry. This needs administrator rights and a restart.
 
 Settings are stored in `%APPDATA%\DisplayTuner`. While the screen is modified, that folder also holds `recovery.json` with the original values. If the app ends unexpectedly, it recovers them the next time it starts.
 

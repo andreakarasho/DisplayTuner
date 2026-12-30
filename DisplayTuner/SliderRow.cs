@@ -3,19 +3,19 @@ using System.ComponentModel;
 namespace DisplayTuner;
 
 /// <summary>Una riga con etichetta, cursore e valore.</summary>
-sealed class SliderRow(string label, double min, double max, double neutral, Action<double> changed,
-    double step = 1, string format = "+0;-0;0", string? hint = null) : INotifyPropertyChanged
+sealed class SliderRow(Text label, double min, double max, double neutral, Action<double> changed,
+    double step = 1, string format = "+0;-0;0", Text? hint = null) : INotifyPropertyChanged
 {
     private double _value = neutral;
     private bool _enabled = true;
 
-    public string Label => label;
+    public Text Label => label;
     public double Min => min;
     public double Max => max;
     public double Step => step;
     public double LargeStep => step * 10;
     public double Neutral { get; } = neutral;
-    public string? Hint => hint;
+    public Text? Hint => hint;
     public string Text => _value.ToString(format);
 
     public double Value

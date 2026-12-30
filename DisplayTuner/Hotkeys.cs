@@ -2,6 +2,7 @@ using System.Runtime.InteropServices;
 using System.Text.Json.Serialization;
 using System.Windows.Input;
 using System.Windows.Interop;
+using static DisplayTuner.Lang;
 
 namespace DisplayTuner;
 
@@ -20,11 +21,11 @@ sealed record Hotkey(ModifierKeys Modifiers, Key Key, MouseButton? Mouse = null)
         var parts = new List<string>();
         if (Modifiers.HasFlag(ModifierKeys.Control)) parts.Add("Ctrl");
         if (Modifiers.HasFlag(ModifierKeys.Alt)) parts.Add("Alt");
-        if (Modifiers.HasFlag(ModifierKeys.Shift)) parts.Add("Maiusc");
+        if (Modifiers.HasFlag(ModifierKeys.Shift)) parts.Add(T("Maiusc", "Shift"));
         if (Modifiers.HasFlag(ModifierKeys.Windows)) parts.Add("Win");
         parts.Add(Mouse switch
         {
-            MouseButton.Middle => "Mouse centrale",
+            MouseButton.Middle => T("Mouse centrale", "Middle mouse"),
             MouseButton.XButton1 => "Mouse 4",
             MouseButton.XButton2 => "Mouse 5",
             _ => Key is >= Key.D0 and <= Key.D9 ? ((int)Key - (int)Key.D0).ToString() : Key.ToString(),

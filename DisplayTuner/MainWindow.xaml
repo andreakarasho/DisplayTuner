@@ -22,11 +22,11 @@
                     <ColumnDefinition />
                     <ColumnDefinition Width="64" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Label.Value}" VerticalAlignment="Center" />
                 <Slider Grid.Column="1" Minimum="{Binding Min}" Maximum="{Binding Max}" Value="{Binding Value}"
                         SmallChange="{Binding Step}" LargeChange="{Binding LargeStep}" TickFrequency="{Binding Step}" IsSnapToTickEnabled="True"
-                        IsEnabled="{Binding Enabled}" VerticalAlignment="Center" AutomationProperties.Name="{Binding Label}"
-                        ToolTip="{Binding Hint}" MouseDoubleClick="ResetSlider" />
+                        IsEnabled="{Binding Enabled}" VerticalAlignment="Center" AutomationProperties.Name="{Binding Label.Value}"
+                        ToolTip="{Binding Hint.Value}" MouseDoubleClick="ResetSlider" />
                 <TextBlock Grid.Column="2" Text="{Binding Text}" VerticalAlignment="Center" HorizontalAlignment="Right" />
             </Grid>
         </DataTemplate>
@@ -34,9 +34,9 @@
     <DockPanel Margin="20,12">
         <TextBlock x:Name="Status" DockPanel.Dock="Bottom" Margin="0,10,0,0" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10" LastChildFill="False">
-            <ComboBox x:Name="DisplayPicker" MinWidth="200" SelectionChanged="PickDisplay" AutomationProperties.Name="Schermo" />
-            <CheckBox x:Name="AllDisplays" Content="Modifica tutti gli schermi insieme" Margin="16,0" VerticalAlignment="Center" Checked="ToggleAllDisplays" Unchecked="ToggleAllDisplays" />
-            <Button DockPanel.Dock="Right" Content="Azzera regolazioni" Click="ResetAll" />
+            <ComboBox x:Name="DisplayPicker" MinWidth="200" SelectionChanged="PickDisplay" AutomationProperties.Name="{local:Tr 'Schermo', 'Display'}" />
+            <CheckBox x:Name="AllDisplays" Content="{local:Tr 'Modifica tutti gli schermi insieme', 'Adjust all displays together'}" Margin="16,0" VerticalAlignment="Center" Checked="ToggleAllDisplays" Unchecked="ToggleAllDisplays" />
+            <Button DockPanel.Dock="Right" Content="{local:Tr 'Azzera regolazioni', 'Reset adjustments'}" Click="ResetAll" />
         </DockPanel>
         <Grid>
             <Grid.ColumnDefinitions>
@@ -46,43 +46,43 @@
             </Grid.ColumnDefinitions>
             <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel Margin="0,0,16,0">
-                    <TextBlock Text="Luce" Style="{StaticResource Heading}" Margin="0,0,0,6" />
+                    <TextBlock Text="{local:Tr 'Luce', 'Light'}" Style="{StaticResource Heading}" Margin="0,0,0,6" />
                     <ItemsControl x:Name="LightSliders" ItemTemplate="{StaticResource SliderRow}" Focusable="False" />
-                    <TextBlock Text="Colore" Style="{StaticResource Heading}" />
+                    <TextBlock Text="{local:Tr 'Colore', 'Color'}" Style="{StaticResource Heading}" />
                     <ItemsControl x:Name="ColorSliders" ItemTemplate="{StaticResource SliderRow}" Focusable="False" />
                     <DockPanel Margin="0,6">
-                        <TextBlock Text="Filtro" Width="120" VerticalAlignment="Center" />
-                        <ComboBox x:Name="FilterPicker" SelectionChanged="PickFilter" AutomationProperties.Name="Filtro" />
+                        <TextBlock Text="{local:Tr 'Filtro', 'Filter'}" Width="120" VerticalAlignment="Center" />
+                        <ComboBox x:Name="FilterPicker" SelectionChanged="PickFilter" AutomationProperties.Name="{local:Tr 'Filtro', 'Filter'}" />
                     </DockPanel>
-                    <TextBlock Text="Nitidezza del monitor" Style="{StaticResource Heading}" />
-                    <CheckBox x:Name="UseSharpness" Content="Regola la nitidezza del monitor" Checked="ToggleSharpness" Unchecked="ToggleSharpness" />
+                    <TextBlock Text="{local:Tr 'Nitidezza del monitor', 'Monitor sharpness'}" Style="{StaticResource Heading}" />
+                    <CheckBox x:Name="UseSharpness" Content="{local:Tr 'Regola la nitidezza del monitor', 'Adjust monitor sharpness'}" Checked="ToggleSharpness" Unchecked="ToggleSharpness" />
                     <ItemsControl x:Name="SharpnessSliders" ItemTemplate="{StaticResource SliderRow}" Focusable="False" />
                     <DockPanel Margin="0,16,0,6">
-                        <Button DockPanel.Dock="Right" Content="Azzera curva" Click="ResetCurve" />
-                        <TextBlock Text="Curva dei toni" Style="{StaticResource Heading}" Margin="0" VerticalAlignment="Center" />
+                        <Button DockPanel.Dock="Right" Content="{local:Tr 'Azzera curva', 'Reset curve'}" Click="ResetCurve" />
+                        <TextBlock Text="{local:Tr 'Curva dei toni', 'Tone curve'}" Style="{StaticResource Heading}" Margin="0" VerticalAlignment="Center" />
                     </DockPanel>
-                    <local:CurveEditor x:Name="Curve" Height="240" Margin="6" AutomationProperties.Name="Curva dei toni" />
-                    <TextBlock Style="{StaticResource Hint}" Text="Clic per aggiungere un punto, trascina per spostarlo, clic destro per toglierlo. Da tastiera: frecce e Canc." />
+                    <local:CurveEditor x:Name="Curve" Height="240" Margin="6" AutomationProperties.Name="{local:Tr 'Curva dei toni', 'Tone curve'}" />
+                    <TextBlock Style="{StaticResource Hint}" Text="{local:Tr 'Clic per aggiungere un punto, trascina per spostarlo, clic destro per toglierlo. Da tastiera: frecce e Canc.', 'Click to add a point, drag to move it, right-click to remove it. Keyboard: arrow keys and Delete.'}" />
                 </StackPanel>
             </ScrollViewer>
             <TabControl Grid.Column="2">
-                <TabItem Header="Preset">
+                <TabItem Header="{local:Tr 'Preset', 'Presets'}">
                     <DockPanel Margin="12">
                         <StackPanel DockPanel.Dock="Bottom">
                             <WrapPanel Margin="0,10,0,0">
-                                <Button Content="Applica" Click="ApplyPreset" Margin="0,0,8,8" />
-                                <Button x:Name="HotkeyButton" Content="Scorciatoia…" Click="CaptureHotkey" Margin="0,0,8,8" />
-                                <Button Content="Esporta…" Click="ExportPreset" Margin="0,0,8,8" />
-                                <Button Content="Importa…" Click="ImportPreset" Margin="0,0,8,8" />
-                                <Button Content="Elimina" Click="DeletePreset" Margin="0,0,8,8" />
+                                <Button Content="{local:Tr 'Applica', 'Apply'}" Click="ApplyPreset" Margin="0,0,8,8" />
+                                <Button Content="{local:Tr 'Scorciatoia…', 'Shortcut…'}" Click="CaptureHotkey" Margin="0,0,8,8" />
+                                <Button Content="{local:Tr 'Esporta…', 'Export…'}" Click="ExportPreset" Margin="0,0,8,8" />
+                                <Button Content="{local:Tr 'Importa…', 'Import…'}" Click="ImportPreset" Margin="0,0,8,8" />
+                                <Button Content="{local:Tr 'Elimina', 'Delete'}" Click="DeletePreset" Margin="0,0,8,8" />
                             </WrapPanel>
-                            <TextBlock Text="Salva le regolazioni attuali come" Margin="0,8,0,4" />
+                            <TextBlock Text="{local:Tr 'Salva le regolazioni attuali come', 'Save current adjustments as'}" Margin="0,8,0,4" />
                             <DockPanel>
-                                <Button DockPanel.Dock="Right" Content="Salva" Click="SavePreset" Margin="8,0,0,0" />
-                                <TextBox x:Name="PresetName" MaxLength="60" AutomationProperties.Name="Nome del preset" />
+                                <Button DockPanel.Dock="Right" Content="{local:Tr 'Salva', 'Save'}" Click="SavePreset" Margin="8,0,0,0" />
+                                <TextBox x:Name="PresetName" MaxLength="60" AutomationProperties.Name="{local:Tr 'Nome del preset', 'Preset name'}" />
                             </DockPanel>
                         </StackPanel>
-                        <ListBox x:Name="PresetList" MouseDoubleClick="ApplyPreset" SelectionChanged="PickPreset" AutomationProperties.Name="Preset" HorizontalContentAlignment="Stretch">
+                        <ListBox x:Name="PresetList" MouseDoubleClick="ApplyPreset" SelectionChanged="PickPreset" AutomationProperties.Name="{local:Tr 'Preset', 'Presets'}" HorizontalContentAlignment="Stretch">
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
                                     <DockPanel>
@@ -94,24 +94,24 @@
                         </ListBox>
                     </DockPanel>
                 </TabItem>
-                <TabItem Header="Giochi">
+                <TabItem Header="{local:Tr 'Giochi', 'Games'}">
                     <DockPanel Margin="12">
                         <TextBlock DockPanel.Dock="Top" Style="{StaticResource Hint}"
-                                   Text="Il preset si attiva quando il gioco si apre. Alla chiusura tornano le regolazioni di prima." />
+                                   Text="{local:Tr 'Il preset si attiva quando il gioco si apre. Alla chiusura tornano le regolazioni di prima.', 'The preset turns on when the game starts. When it closes, your previous adjustments come back.'}" />
                         <StackPanel DockPanel.Dock="Bottom">
-                            <Button Content="Rimuovi" Click="RemoveProfile" Margin="0,10,0,12" />
-                            <TextBlock Text="Programma (scegli tra quelli aperti o scrivi il nome)" Margin="0,0,0,4" TextWrapping="Wrap" />
+                            <Button Content="{local:Tr 'Rimuovi', 'Remove'}" Click="RemoveProfile" Margin="0,10,0,12" />
+                            <TextBlock Text="{local:Tr 'Programma (scegli tra quelli aperti o scrivi il nome)', 'Program (pick a running one or type its name)'}" Margin="0,0,0,4" TextWrapping="Wrap" />
                             <DockPanel>
-                                <Button DockPanel.Dock="Right" Content="Sfoglia…" Click="BrowseExe" Margin="8,0,0,0" />
-                                <ComboBox x:Name="ExePicker" IsEditable="True" DropDownOpened="ListRunning" AutomationProperties.Name="Programma" />
+                                <Button DockPanel.Dock="Right" Content="{local:Tr 'Sfoglia…', 'Browse…'}" Click="BrowseExe" Margin="8,0,0,0" />
+                                <ComboBox x:Name="ExePicker" IsEditable="True" DropDownOpened="ListRunning" AutomationProperties.Name="{local:Tr 'Programma', 'Program'}" />
                             </DockPanel>
-                            <TextBlock Text="Preset" Margin="0,10,0,4" />
+                            <TextBlock Text="{local:Tr 'Preset', 'Preset'}" Margin="0,10,0,4" />
                             <DockPanel>
-                                <Button DockPanel.Dock="Right" Content="Aggiungi" Click="AddProfile" Margin="8,0,0,0" />
-                                <ComboBox x:Name="ProfilePreset" DisplayMemberPath="Name" AutomationProperties.Name="Preset del gioco" />
+                                <Button DockPanel.Dock="Right" Content="{local:Tr 'Aggiungi', 'Add'}" Click="AddProfile" Margin="8,0,0,0" />
+                                <ComboBox x:Name="ProfilePreset" DisplayMemberPath="Name" AutomationProperties.Name="{local:Tr 'Preset del gioco', 'Game preset'}" />
                             </DockPanel>
                         </StackPanel>
-                        <ListBox x:Name="ProfileList" AutomationProperties.Name="Profili" HorizontalContentAlignment="Stretch">
+                        <ListBox x:Name="ProfileList" AutomationProperties.Name="{local:Tr 'Profili', 'Profiles'}" HorizontalContentAlignment="Stretch">
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
                                     <DockPanel>
@@ -123,19 +123,21 @@
                         </ListBox>
                     </DockPanel>
                 </TabItem>
-                <TabItem Header="Riposo occhi">
+                <TabItem Header="{local:Tr 'Riposo occhi', 'Eye care'}">
                     <StackPanel Margin="12">
-                        <TextBlock Style="{StaticResource Hint}" Text="Si aggiunge al preset attivo, su tutti gli schermi." />
-                        <RadioButton x:Name="NightOff" Content="Spento" GroupName="Night" Checked="PickNight" Margin="0,4" />
-                        <RadioButton x:Name="NightSoft" Content="Bianco caldo (5000K)" GroupName="Night" Checked="PickNight" Margin="0,4" />
-                        <RadioButton x:Name="NightFull" Content="Modalità notte (3400K)" GroupName="Night" Checked="PickNight" Margin="0,4" />
+                        <TextBlock Style="{StaticResource Hint}" Text="{local:Tr 'Si aggiunge al preset attivo, su tutti gli schermi.', 'Works on top of the active preset, on all displays.'}" />
+                        <RadioButton x:Name="NightOff" Content="{local:Tr 'Spento', 'Off'}" GroupName="Night" Checked="PickNight" Margin="0,4" />
+                        <RadioButton x:Name="NightSoft" Content="{local:Tr 'Bianco caldo (5000K)', 'Soft white (5000K)'}" GroupName="Night" Checked="PickNight" Margin="0,4" />
+                        <RadioButton x:Name="NightFull" Content="{local:Tr 'Modalità notte (3400K)', 'Night mode (3400K)'}" GroupName="Night" Checked="PickNight" Margin="0,4" />
                         <ItemsControl x:Name="DimSliders" ItemTemplate="{StaticResource SliderRow}" Focusable="False" Margin="0,12" />
                     </StackPanel>
                 </TabItem>
-                <TabItem Header="Opzioni">
+                <TabItem Header="{local:Tr 'Opzioni', 'Options'}">
                     <StackPanel Margin="12">
-                        <CheckBox x:Name="Autostart" Content="Avvia con Windows" Checked="ToggleAutostart" Unchecked="ToggleAutostart" />
-                        <TextBlock Text="Gamma esteso" Style="{StaticResource Heading}" />
+                        <TextBlock Text="{local:Tr 'Lingua', 'Language'}" Style="{StaticResource Heading}" Margin="0,0,0,6" />
+                        <ComboBox x:Name="LanguagePicker" SelectionChanged="PickLanguage" Margin="0,0,0,16" AutomationProperties.Name="{local:Tr 'Lingua', 'Language'}" />
+                        <CheckBox x:Name="Autostart" Content="{local:Tr 'Avvia con Windows', 'Start with Windows'}" Checked="ToggleAutostart" Unchecked="ToggleAutostart" />
+                        <TextBlock Text="{local:Tr 'Gamma esteso', 'Extended gamma'}" Style="{StaticResource Heading}" />
                         <TextBlock x:Name="RangeText" Style="{StaticResource Hint}" />
                         <Button x:Name="RangeButton" Click="ToggleRange" />
                     </StackPanel>
