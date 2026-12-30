@@ -1,26 +1,28 @@
 # Display Tuner
 
-App per Windows che regola gamma, luminosità e colori dello schermo, con preset e profili automatici per i giochi. Agisce sulle impostazioni di Windows, del driver e del monitor: nessun overlay e nessuna modifica ai giochi.
+A Windows app that adjusts screen gamma, brightness and colors, with presets and automatic per-game profiles. It works through Windows, driver and monitor settings: no overlay, and games are never modified.
 
-![Finestra di Display Tuner](screenshot.png)
+![Display Tuner window](screenshot.png)
 
-## Funzioni
+The user interface is currently in Italian only.
 
-- **Luce:** gamma, esposizione, luminosità, contrasto, punto di nero, ombre, alte luci e curva dei toni disegnabile.
-- **Colore:** temperatura (1000–10000K), tinta e canali rosso, verde e blu.
-- **Solo NVIDIA:** vividezza, bianco e nero, filtri per protanopia, deuteranopia e tritanopia.
-- **Nitidezza:** usa il controllo interno del monitor, se accessibile tramite DDC/CI.
-- **Preset:** applicabili con scorciatoie da tastiera o con i pulsanti centrale e laterali del mouse, anche durante il gioco. Si esportano e importano come file JSON.
-- **Profili per gioco:** il preset si attiva all'apertura del programma. Alla chiusura tornano le regolazioni di prima.
-- **Riposo occhi:** bianco caldo, modalità notte e attenuazione, sopra qualsiasi preset.
-- **Più schermi:** regolabili insieme o uno alla volta.
+## Features
 
-## Requisiti
+- **Light:** gamma, exposure, brightness, contrast, black point, shadows, highlights and a drawable tone curve.
+- **Color:** temperature (1000–10000K), tint, and separate red, green and blue channels.
+- **NVIDIA only:** digital vibrance, black and white, and filters for protanopia, deuteranopia and tritanopia.
+- **Sharpness:** uses the monitor's own control, if it is available over DDC/CI.
+- **Presets:** apply them with keyboard shortcuts or the middle and side mouse buttons, even while playing. Export and import them as JSON files.
+- **Per-game profiles:** a preset turns on when the program starts. When it closes, your previous settings come back.
+- **Eye care:** soft white, night mode and dimming, on top of any preset.
+- **Multiple displays:** adjust them together or one at a time.
 
-- Windows 10 o 11 a 64 bit
-- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) per compilare; per la sola esecuzione basta il .NET 10 Desktop Runtime
+## Requirements
 
-## Compilare e avviare
+- 64-bit Windows 10 or 11
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) to build; the .NET 10 Desktop Runtime is enough to run it
+
+## Build and run
 
 ```powershell
 git clone https://github.com/andreakarasho/DisplayTuner.git
@@ -29,33 +31,37 @@ dotnet publish DisplayTuner -c Release -r win-x64 --self-contained false -p:Publ
 .\app\DisplayTuner.exe
 ```
 
-Con `--tray` l'app parte ridotta a icona.
+Use `--tray` to start with only the notification area icon.
 
-## Uso
+## Usage
 
-- Doppio clic su un cursore per riportarlo al valore neutro.
-- La X nasconde la finestra e lascia attive le regolazioni. Per uscire e ripristinare i colori originali: clic destro sull'icona vicino all'orologio, poi **Esci**.
-- La vividezza a 0 corrisponde al valore già impostato nel pannello NVIDIA.
-- Windows può rifiutare le regolazioni estreme: l'app applica la più vicina accettata e lo segnala. **Opzioni → Gamma esteso** rimuove il limite scrivendo `GdiIcmGammaRange` nel registro. Servono i permessi di amministratore e un riavvio.
+- Double-click a slider to reset it.
+- Closing the window only hides it, and your adjustments stay active. To quit and restore the original colors, right-click the notification area icon and choose **Esci** (Exit).
+- Vibrance (**Vividezza**) at 0 means the value already set in the NVIDIA control panel.
+- Windows may reject extreme adjustments. The app then applies the closest accepted one and tells you. **Opzioni → Gamma esteso** (Options → Extended gamma) removes the limit by writing `GdiIcmGammaRange` to the registry. This needs administrator rights and a restart.
 
-Le impostazioni sono in `%APPDATA%\DisplayTuner`. Finché lo schermo è modificato, la cartella contiene anche `recovery.json` con i valori originali: se l'app si chiude in modo anomalo, li recupera all'avvio successivo.
+Settings are stored in `%APPDATA%\DisplayTuner`. While the screen is modified, that folder also holds `recovery.json` with the original values. If the app ends unexpectedly, it recovers them the next time it starts.
 
-## Limiti
+## Limitations
 
-- **HDR non supportato:** con HDR attivo i risultati non sono affidabili.
-- Vividezza e filtri usano funzioni NVIDIA non documentate: un aggiornamento del driver potrebbe disattivarli.
-- La saturazione AMD non è supportata. Le regolazioni di luce e colore basate sulla gamma non dipendono dalla marca della scheda.
-- Altri programmi che cambiano la gamma, come f.lux, possono entrare in conflitto.
-- Provata finora con un solo monitor e una scheda NVIDIA RTX 4080.
+- **HDR is not supported:** results are unreliable while HDR is on.
+- Vibrance and filters rely on undocumented NVIDIA functions, so a driver update could disable them.
+- AMD saturation is not supported. Gamma-based light and color adjustments do not depend on the graphics card brand.
+- Other programs that change gamma, such as f.lux, may conflict with it.
+- So far tested only with a single monitor and an NVIDIA RTX 4080.
 
-## Test
+## Tests
 
 ```powershell
 dotnet run --project DisplayTuner.Tests
 ```
 
-`dotnet run --project DisplayTuner.Tests -- hw` prova lo schermo vero: i colori cambiano per circa due secondi e poi tornano com'erano. Chiudi prima l'app.
+`dotnet run --project DisplayTuner.Tests -- hw` tests the real screen: colors change for about two seconds, then return to normal. Quit the app first.
 
-## Riferimenti
+## References
 
-I dati sulle funzioni NVIDIA non documentate vengono da [novideo_srgb](https://github.com/ledoge/novideo_srgb) e [NvAPIWrapper](https://github.com/falahati/NvAPIWrapper). Le simulazioni del daltonismo usano le matrici di Machado et al. (2009).
+Details of the undocumented NVIDIA functions come from [novideo_srgb](https://github.com/ledoge/novideo_srgb) and [NvAPIWrapper](https://github.com/falahati/NvAPIWrapper). Color blindness simulations use the matrices by Machado et al. (2009).
+
+## License
+
+[GNU General Public License v3.0](LICENSE)
